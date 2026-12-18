@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Riddle Night">
+<meta name="theme-color" content="#ff6b35">
+<title>Riddle night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ff6b35,#2a140b);--bg2:light-dark(#ff8a5c,#3a1d10);
+--card:light-dark(#fffdf8,#1c120d);--ink:light-dark(#1d1a2f,#fbeee6);--soft:light-dark(#5b5570,#c9b8ad);
+--teal:light-dark(#11998e,#3dd6c6);--sun:#ffd166;--line:light-dark(#efe3d8,#3b2a20);--onbg:light-dark(#fff,#fbeee6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,.big,.ans,.q{font-family:Fredoka,"Nunito",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--onbg)}
+h1{margin:0;font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.title{background:none;color:inherit;font:inherit;padding:0;min-height:0;border-radius:8px}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;color:var(--ink);background:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:active{transform:translateY(1px)}
+.ghost{background:rgba(255,255,255,.18);color:var(--onbg)}
+.players{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.chip{flex:1 1 140px;background:var(--card);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;border:4px solid transparent;transition:border-color .1s,transform .1s;text-align:left;min-height:72px}
+.chip .nm{font-weight:800;line-height:1.15;flex:1}
+.chip .lv{display:block;font-size:13px;color:var(--soft);font-weight:700}
+.chip .sc{font-family:Fredoka,sans-serif;font-size:34px;font-weight:700;color:var(--teal);line-height:1}
+.chip.on{border-color:var(--sun);transform:scale(1.03)}
+.chip.lit{border-color:var(--teal)}
+.stage{background:var(--card);border-radius:28px;padding:clamp(20px,4vw,40px);box-shadow:0 14px 0 rgba(0,0,0,.14);min-height:420px;display:flex;flex-direction:column;gap:18px}
+.turn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.who{font-family:Fredoka,sans-serif;font-size:clamp(24px,3.4vw,32px);font-weight:600}
+.tag{background:var(--sun);color:#1d1a2f;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
+.q{font-size:clamp(26px,4.2vw,40px);line-height:1.2;font-weight:600;margin:0}
+.rebus{font-size:clamp(64px,13vw,120px);line-height:1.1;text-align:center;letter-spacing:.05em}
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.clues li{font-size:clamp(20px,3vw,27px);font-weight:700;background:var(--line);border-radius:14px;padding:10px 16px;animation:pop .3s ease-out}
+.clues li span{color:var(--teal);margin-right:8px}
+.hint{font-size:20px;color:var(--soft);font-weight:700;border-left:5px solid var(--sun);padding-left:12px}
+.ans{font-size:clamp(34px,6vw,58px);font-weight:700;color:var(--teal);line-height:1.1;animation:pop .35s ease-out}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.main{background:var(--teal);color:#fff;font-size:20px;min-height:58px;padding:0 26px}
+.alt{background:var(--line)}
+.award button{background:var(--sun);color:#1d1a2f}
+.award .none{background:var(--line);color:var(--ink)}
+.small{font-size:15px;color:var(--soft);font-weight:700;margin:0}
+.timer{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--teal);width:100%;transition:width 1s linear}
+.timer.low i{background:#e63946}
+.empty{flex:1;display:grid;place-items:center;text-align:center;gap:16px}
+.big{font-size:clamp(30px,5vw,46px);font-weight:700;margin:0;line-height:1.1}
+.spin{background:var(--sun);color:#1d1a2f;font-size:clamp(24px,3.5vw,30px);min-height:76px;padding:0 44px;border-radius:22px;font-family:Fredoka,sans-serif;box-shadow:0 6px 0 #d9a530}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+label.tg{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--soft);min-height:44px}
+label.tg input{width:22px;height:22px}
+.panel{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,30px);margin-top:18px}
+.panel h2{margin:0 0 12px;font-size:28px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px;margin-bottom:8px}
+input,select{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;min-height:48px;padding:0 12px;background:var(--card);color:var(--ink);width:100%}
+.form{display:grid;gap:10px}
+.fam{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.fam li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:2px solid var(--line);padding-top:8px}
+.fam b{display:block}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.prow{grid-template-columns:minmax(0,1fr) 110px}.prow .x{grid-column:1/-1}}
+</style>
+
+<style>[hidden]{display:none!important}img{max-width:100%}body{-webkit-tap-highlight-color:transparent}</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><button id="home" class="title" aria-label="Riddle night, back to start">Riddle night</button></h1>
+  <div class="links">
+    <button class="ghost" id="bAdd">Write a riddle</button>
+    <button class="ghost" id="bPl">Players</button>
+  </div>
+</header>
+<div class="players" id="players"></div>
+<section class="stage" id="stage"></section>
+<section class="panel" id="pAdd" hidden>
+  <h2>Family riddle book</h2>
+  <p class="small">Riddles you write here pop up during the game for anyone to answer.</p>
+  <form class="form" id="fAdd">
+    <input id="fq" placeholder="The riddle" required>
+    <input id="fa" placeholder="The answer" required>
+    <input id="fh" placeholder="A hint (optional)">
+    <select id="fby"></select>
+    <div class="row"><button class="main" type="submit">Add to the book</button><button type="button" class="alt" id="fClose">Done</button></div>
+  </form>
+  <ul class="fam" id="famList"></ul>
+</section>
+<section class="panel" id="pPl" hidden>
+  <h2>Players</h2>
+  <p class="small">Little gets picture puzzles and easy riddles, Middle gets classic riddles, Big gets the tricky ones.</p>
+  <div id="plEdit"></div>
+  <div class="row"><button class="alt" id="plAddBtn">Add player</button><button class="alt" id="plReset">Reset scores</button><button class="main" id="plClose">Done</button></div>
+</section>
+</div>
+
+<script>
+{
+const BANK=[
+{lv:'little',t:'rebus',q:'🌧️ + 🎀',a:'Rainbow',h:'Rain + bow'},
+{lv:'little',t:'rebus',q:'⭐ + 🐟',a:'Starfish',h:'It lives in the sea'},
+{lv:'little',t:'rebus',q:'❄️ + 👨',a:'Snowman',h:'You build it in winter'},
+{lv:'little',t:'rebus',q:'🐱 + 🐟',a:'Catfish',h:'A fish with whiskers'},
+{lv:'little',t:'rebus',q:'🐶 + 🏠',a:'Doghouse',h:'Where a puppy sleeps outside'},
+{lv:'little',t:'rebus',q:'☕ + 🎂',a:'Cupcake',h:'A tiny cake'},
+{lv:'little',t:'rebus',q:'🦷 + 🖌️',a:'Toothbrush',h:'You use it every morning and night'},
+{lv:'little',t:'rebus',q:'☀️ + 🌻',a:'Sunflower',h:'A very tall yellow flower'},
+{lv:'little',t:'rebus',q:'🔥 + 🚚',a:'Fire truck',h:'It has a ladder and a siren'},
+{lv:'little',t:'rebus',q:'🌧️ + 🧥',a:'Raincoat',h:'You wear it when it pours'},
+{lv:'little',t:'rebus',q:'🐴 + 👞',a:'Horseshoe',h:'Horses wear it on their feet'},
+{lv:'little',t:'rebus',q:'🦶 + ⚽',a:'Football',h:'Kick it!'},
+{lv:'little',t:'riddle',q:'I am yellow and long, and monkeys love to eat me. What am I?',a:'A banana',h:'You peel me'},
+{lv:'little',t:'riddle',q:'I have four legs and a waggy tail, and I say woof. What am I?',a:'A dog',h:'A furry friend'},
+{lv:'little',t:'riddle',q:'I am cold and white and fall from the sky in winter. What am I?',a:'Snow',h:'You can make balls out of me'},
+{lv:'little',t:'riddle',q:'You sleep on me every night. What am I?',a:'A bed',h:'I have a pillow'},
+{lv:'little',t:'riddle',q:'I am orange and crunchy, and bunnies love me. What am I?',a:'A carrot',h:'I grow in the ground'},
+{lv:'little',t:'riddle',q:'I go up when the rain comes down. What am I?',a:'An umbrella',h:'You hold me over your head'},
+{lv:'little',t:'riddle',q:'I am round, I bounce, and you can kick me. What am I?',a:'A ball',h:'You play with me in the park'},
+{lv:'little',t:'riddle',q:'I shine in the sky at night and sometimes I look like a banana. What am I?',a:'The moon',h:'Not the sun!'},
+{lv:'little',t:'riddle',q:'I have two wheels and you push the pedals to make me go. What am I?',a:'A bike',h:'Ring ring!'},
+{lv:'middle',t:'riddle',q:'What has to be broken before you can use it?',a:'An egg',h:'Think about breakfast'},
+{lv:'middle',t:'riddle',q:'What has a neck but no head?',a:'A bottle',h:'You drink from it'},
+{lv:'middle',t:'riddle',q:'What gets wetter the more it dries?',a:'A towel',h:'Bath time'},
+{lv:'middle',t:'riddle',q:'What has lots of teeth but can\'t bite?',a:'A comb',h:'It goes in your hair'},
+{lv:'middle',t:'riddle',q:'What has one eye but can\'t see?',a:'A needle',h:'Used for sewing'},
+{lv:'middle',t:'riddle',q:'What goes up but never comes down?',a:'Your age',h:'It changes on your birthday'},
+{lv:'middle',t:'riddle',q:'What can you catch but not throw?',a:'A cold',h:'Achoo!'},
+{lv:'middle',t:'riddle',q:'What has legs but can\'t walk?',a:'A table',h:'We are eating on it right now'},
+{lv:'middle',t:'riddle',q:'What has a face and two hands but no arms or legs?',a:'A clock',h:'Tick tock'},
+{lv:'middle',t:'riddle',q:'What is full of holes but still holds water?',a:'A sponge',h:'Used for washing dishes'},
+{lv:'middle',t:'riddle',q:'What kind of room has no doors and no windows?',a:'A mushroom',h:'It grows in the forest'},
+{lv:'middle',t:'riddle',q:'What has keys but can\'t open any locks?',a:'A piano',h:'It makes music'},
+{lv:'middle',t:'riddle',q:'What can travel around the world while staying in a corner?',a:'A stamp',h:'It goes on a letter'},
+{lv:'middle',t:'riddle',q:'What has a thumb and four fingers but isn\'t alive?',a:'A glove',h:'You wear it when it\'s cold'},
+{lv:'middle',t:'riddle',q:'What gets bigger the more you take away from it?',a:'A hole',h:'Dig, dig, dig'},
+{lv:'middle',t:'riddle',q:'I\'m tall when I\'m young and short when I\'m old. What am I?',a:'A candle',h:'Birthday cakes have me'},
+{lv:'middle',t:'riddle',q:'What runs but never walks, and has a bed but never sleeps?',a:'A river',h:'Fish live in it'},
+{lv:'middle',t:'rebus',q:'🥚 + 🌱',a:'Eggplant',h:'A purple vegetable'},
+{lv:'middle',t:'rebus',q:'👩 + 🐛',a:'Ladybug',h:'Red with black dots'},
+{lv:'middle',t:'rebus',q:'🧈 + 🪰',a:'Butterfly',h:'Colorful wings'},
+{lv:'middle',t:'rebus',q:'🌙 + 💡',a:'Moonlight',h:'It lights up the night'},
+{lv:'middle',t:'rebus',q:'🔑 + 🕳️',a:'Keyhole',h:'Part of a door'},
+{lv:'big',t:'riddle',q:'The more of me there is, the less you see. What am I?',a:'Darkness',h:'Turn off the lights'},
+{lv:'big',t:'riddle',q:'What can fill a whole room but takes up no space?',a:'Light',h:'Flip a switch'},
+{lv:'big',t:'riddle',q:'If you have me, you want to share me. If you share me, you no longer have me. What am I?',a:'A secret',h:'Shh...'},
+{lv:'big',t:'riddle',q:'What belongs to you, but other people use it more than you do?',a:'Your name',h:'People call you by it'},
+{lv:'big',t:'riddle',q:'What comes once in a minute, twice in a moment, but never in a thousand years?',a:'The letter M',h:'Look at the spelling'},
+{lv:'big',t:'riddle',q:'What word is spelled wrong in every dictionary?',a:'"Wrong"',h:'Read the question very literally'},
+{lv:'big',t:'riddle',q:'I speak without a mouth and hear without ears. I repeat whatever you say. What am I?',a:'An echo',h:'Shout in a canyon'},
+{lv:'big',t:'riddle',q:'I have cities but no houses, forests but no trees, and water but no fish. What am I?',a:'A map',h:'You use me to find your way'},
+{lv:'big',t:'riddle',q:'What has a head and a tail but no body?',a:'A coin',h:'Flip it!'},
+{lv:'big',t:'riddle',q:'Forward I am heavy, but backward I am not. What am I?',a:'Ton (backward it\'s "not")',h:'Spell it backward'},
+{lv:'big',t:'riddle',q:'What five-letter word gets shorter when you add two letters to it?',a:'Short (shorter)',h:'The answer is in the question'},
+{lv:'big',t:'riddle',q:'What goes through cities and fields but never moves?',a:'A road',h:'Cars drive on it'},
+{lv:'big',t:'riddle',q:'How many months have 28 days?',a:'All 12 of them',h:'Not just February'},
+{lv:'big',t:'riddle',q:'What has 13 hearts but no other organs?',a:'A deck of cards',h:'Think of games'},
+{lv:'big',t:'riddle',q:'I\'m as light as a feather, but even the strongest person can\'t hold me for ten minutes. What am I?',a:'Your breath',h:'Try it'},
+{lv:'big',t:'riddle',q:'Which is heavier: a kilo of feathers or a kilo of bricks?',a:'Neither, they both weigh a kilo',h:'Read it again slowly'},
+{lv:'big',t:'riddle',q:'What can you keep after giving it to someone?',a:'Your word (a promise)',h:'Pinky swear'},
+{lv:'big',t:'riddle',q:'What is always in front of you but can never be seen?',a:'The future',h:'It hasn\'t happened yet'},
+{lv:'big',t:'ladder',a:'The Colosseum',c:['I am almost 2,000 years old.','I have no roof.','Thousands of people once came to watch shows inside me.','I am round and made of stone.','You can visit me in Rome.']},
+{lv:'big',t:'ladder',a:'A volcano',c:['I can sleep for hundreds of years.','I am hot inside.','When I wake up, I rumble and smoke.','Sometimes I pour out melted rock.','Vesuvius is one of me.']},
+{lv:'big',t:'ladder',a:'An octopus',c:['I have three hearts.','I can change color to hide.','I squirt ink when I\'m scared.','I live in the sea.','I have eight arms.']},
+{lv:'big',t:'ladder',a:'Pizza',c:['I was made famous in Naples.','I am usually round.','I go in a very hot oven.','I have tomato and cheese on top.','You eat me in slices.']},
+{lv:'middle',t:'ladder',a:'A penguin',c:['I am a bird.','But I cannot fly.','I am a great swimmer.','I live where it is very cold.','I look like I\'m wearing a tuxedo.']},
+{lv:'middle',t:'ladder',a:'The moon',c:['I am very far away.','People have walked on me.','I change shape during the month.','I have no light of my own.','You see me at night.']},
+{lv:'middle',t:'ladder',a:'A giraffe',c:['I live in Africa.','I eat leaves from the tops of trees.','I have spots.','I am the tallest animal.','I have a very long neck.']},
+{lv:'big',t:'ladder',a:'The Leaning Tower of Pisa',c:['I was built a long time ago.','I am white and tall.','The ground under me is soft.','Tourists pretend to hold me up.','I lean to one side.']}
+];
+BANK.forEach((x,i)=>x.id='b'+i);
+const TYPES={little:[['rebus',.6],['riddle',.4]],middle:[['riddle',.65],['rebus',.15],['ladder',.2]],big:[['riddle',.6],['ladder',.4]]};
+const LVN={little:'Little',middle:'Middle',big:'Big'};
+const KEY='riddleNight1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={players:[{n:'Isla',lv:'big',s:0},{n:'Lev',lv:'middle',s:0},{n:'Noa',lv:'little',s:0},{n:'Grown-ups',lv:'big',s:0}],fam:[],used:[],timer:true};
+let cur=null,spinning=false,tmr=null,left=0,last=-1;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.players))S={...S,...d}}catch(e){}
+{const ren={'Big kid':'Isla','Middle kid':'Lev','Little one':'Noa','Noah':'Noa'};S.players.forEach(p=>{if(ren[p.n])p.n=ren[p.n]});S.fam.forEach(f=>{if(ren[f.by])f.by=ren[f.by]})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({players:S.players,fam:S.fam,used:S.used.slice(-200),timer:S.timer}))}catch(e){}}
+
+let ac=null;
+function beep(f,d=.12,type='sine',v=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const tada=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'),i*90));
+const womp=()=>[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.25,'sawtooth',.06),i*160));
+
+function renderPlayers(){
+  $('#players').innerHTML=S.players.map((p,i)=>`<button class="chip${cur&&cur.p===i?' on':''}" data-i="${i}"><span class="nm">${esc(p.n)}<span class="lv">${LVN[p.lv]||''}</span></span><span class="sc">${p.s}</span></button>`).join('');
+}
+function pickItem(p){
+  const fam=S.fam.filter(f=>!S.used.includes(f.id)&&f.by!==S.players[p].n);
+  if(fam.length&&Math.random()<.25)return fam[Math.floor(Math.random()*fam.length)];
+  const lv=S.players[p].lv,ts=TYPES[lv]||TYPES.big;
+  let r=Math.random(),t=ts[0][0];for(const [k,w] of ts){if(r<w){t=k;break}r-=w}
+  let pool=BANK.filter(x=>x.lv===lv&&x.t===t);
+  if(!pool.length)pool=BANK.filter(x=>x.lv===lv);
+  let fresh=pool.filter(x=>!S.used.includes(x.id));
+  if(!fresh.length){S.used=S.used.filter(id=>!pool.some(x=>x.id===id));fresh=pool}
+  return fresh[Math.floor(Math.random()*fresh.length)];
+}
+function start(p){
+  const it=pickItem(p);S.used.push(it.id);save();
+  cur={p,it,hint:false,rev:false,clue:1};
+  stopT();if(S.timer&&it.t!=='ladder'){left=it.lv==='little'?45:30;runT()}
+  render();
+}
+function runT(){tmr=setInterval(()=>{left--;const b=$('.timer');if(b){b.querySelector('i').style.width=(left/(cur.it.lv==='little'?45:30)*100)+'%';b.classList.toggle('low',left<=5)}if(left<=5&&left>0)beep(880,.06,'square',.05);if(left<=0){stopT();womp()}},1000)}
+function stopT(){clearInterval(tmr);tmr=null}
+function pts(){if(!cur)return 0;if(cur.it.t==='ladder')return Math.max(1,6-cur.clue);return cur.hint?1:2}
+function render(){
+  renderPlayers();
+  const st=$('#stage');
+  if(!cur){
+    st.innerHTML=`<div class="empty"><div><p class="big">Who's up?</p><p class="small">Spin to pick a player, or tap someone's name.</p></div><button class="spin" id="spin">Spin!</button></div>
+    <div class="foot"><label class="tg"><input type="checkbox" id="tg"${S.timer?' checked':''}> Countdown timer</label><button class="alt" id="newg">New game</button></div>`;
+    return;
+  }
+  const p=S.players[cur.p]||{n:'Everyone'},it=cur.it;
+  const tag=it.t==='rebus'?'Picture puzzle':it.t==='ladder'?'Who am I?':it.lv==='family'?'Family riddle by '+esc(it.by||'someone'):'Riddle';
+  let body='';
+  if(it.t==='rebus')body=`<p class="small">Add the pictures together to make a word.</p><div class="rebus">${esc(it.q)}</div>`;
+  else if(it.t==='ladder')body=`<p class="small">Guess early for more points. Now worth ${pts()}.</p><ol class="clues">${it.c.slice(0,cur.rev?it.c.length:cur.clue).map((c,i)=>`<li><span>${i+1}</span>${esc(c)}</li>`).join('')}</ol>`;
+  else body=`<p class="q">${esc(it.q)}</p>`;
+  if(cur.hint&&it.h&&!cur.rev)body+=`<p class="hint">Hint: ${esc(it.h)}</p>`;
+  let ctr='';
+  if(!cur.rev){
+    ctr=`<div class="row">`+(it.t==='ladder'&&cur.clue<it.c.length?`<button class="main" id="next">Next clue</button>`:'')+(it.t!=='ladder'&&it.h&&!cur.hint?`<button class="alt" id="hint">Hint (worth 1 instead of 2)</button>`:'')+`<button class="${it.t==='ladder'&&cur.clue<it.c.length?'alt':'main'}" id="rev">Show answer</button></div>`;
+  }else{
+    ctr=`<div class="ans">${esc(it.a)}</div><p class="small">Who got it? +${pts()} points</p><div class="row award">${S.players.map((q,i)=>`<button data-w="${i}">${esc(q.n)}</button>`).join('')}<button class="none" data-w="-1">Nobody</button></div>`;
+  }
+  st.innerHTML=`<div class="turn"><span class="who">${esc(p.n)}'s turn</span><span class="tag">${tag}</span></div>
+  ${tmr||(!cur.rev&&S.timer&&it.t!=='ladder'&&left>0)?`<div class="timer${left<=5?' low':''}"><i style="width:${left/(it.lv==='little'?45:30)*100}%"></i></div>`:''}
+  ${body}${ctr}
+  <div class="foot"><button class="alt" id="skip">Skip</button><button class="alt" id="spin">Spin again</button></div>`;
+}
+function spin(){
+  if(spinning||!S.players.length)return;
+  spinning=true;stopT();cur=null;render();
+  const n=S.players.length;let target;do{target=Math.floor(Math.random()*n)}while(n>1&&target===last);last=target;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){spinning=false;beep(660);start(target);return}
+  let steps=n*3+((target-(n*3)%n)+n)%n+1,i=0,delay=60;
+  const tick=()=>{const k=i%n;document.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('lit',j===k));beep(500+k*80,.05,'square',.05);i++;
+    if(i<steps){delay*=1.09;setTimeout(tick,delay)}else{spinning=false;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('lit'));tada();start(k)}};
+  tick();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='spin')return spin();
+  if(b.id==='home'){if(spinning)return;stopT();cur=null;$('#pAdd').hidden=true;$('#pPl').hidden=true;beep(500);render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(b.id==='newg'){if(b.dataset.sure){S.players.forEach(p=>p.s=0);S.used=[];save();beep(500);render()}else{b.dataset.sure='1';b.textContent='Tap again to reset scores'}return}
+  if(b.classList.contains('chip')&&!spinning){beep(660);return start(+b.dataset.i)}
+  if(!cur)return;
+  if(b.id==='next'){cur.clue++;beep(600);render()}
+  else if(b.id==='hint'){cur.hint=true;beep(400);render()}
+  else if(b.id==='rev'){cur.rev=true;stopT();beep(740,.2,'triangle');render()}
+  else if(b.id==='skip'){stopT();cur=null;render()}
+  else if(b.dataset.w!==undefined){const w=+b.dataset.w;if(w>=0&&S.players[w]){S.players[w].s+=pts();tada()}else womp();save();cur=null;render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='tg'){S.timer=e.target.checked;save()}});
+
+function renderFam(){
+  $('#fby').innerHTML=S.players.map(p=>`<option>${esc(p.n)}</option>`).join('');
+  $('#famList').innerHTML=S.fam.length?S.fam.map((f,i)=>`<li><span><b>${esc(f.q)}</b>${esc(f.a)} (by ${esc(f.by)})</span><button class="alt" data-del="${i}">Remove</button></li>`).join(''):'<li class="small">No family riddles yet. Who can stump everyone?</li>';
+}
+$('#bAdd').onclick=()=>{$('#pPl').hidden=true;$('#pAdd').hidden=!$('#pAdd').hidden;renderFam();if(!$('#pAdd').hidden)$('#pAdd').scrollIntoView({behavior:'smooth'})};
+$('#fClose').onclick=()=>{$('#pAdd').hidden=true};
+$('#fAdd').addEventListener('submit',e=>{e.preventDefault();const q=$('#fq').value.trim(),a=$('#fa').value.trim();if(!q||!a)return;
+  S.fam.push({id:'f'+Date.now(),lv:'family',t:'riddle',q,a,h:$('#fh').value.trim(),by:$('#fby').value});save();$('#fq').value='';$('#fa').value='';$('#fh').value='';tada();renderFam()});
+$('#famList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.sure){S.fam.splice(+b.dataset.del,1);save();renderFam()}else{b.dataset.sure='1';b.textContent='Tap to confirm'}});
+
+function renderPl(){
+  $('#plEdit').innerHTML=S.players.map((p,i)=>`<div class="prow"><input id="pn${i}" data-pi="${i}" value="${esc(p.n)}" aria-label="Name"><select id="pl${i}" data-pl="${i}" aria-label="Level">${Object.entries(LVN).map(([k,v])=>`<option value="${k}"${p.lv===k?' selected':''}>${v}</option>`).join('')}</select><button class="alt x" data-rm="${i}">Remove</button></div>`).join('');
+}
+$('#bPl').onclick=()=>{$('#pAdd').hidden=true;$('#pPl').hidden=!$('#pPl').hidden;renderPl();if(!$('#pPl').hidden)$('#pPl').scrollIntoView({behavior:'smooth'})};
+$('#plClose').onclick=()=>{$('#pPl').hidden=true};
+$('#plEdit').addEventListener('input',e=>{const t=e.target;if(t.dataset.pi!==undefined){S.players[+t.dataset.pi].n=t.value||'Player';save();renderPlayers()}});
+$('#plEdit').addEventListener('change',e=>{const t=e.target;if(t.dataset.pl!==undefined){S.players[+t.dataset.pl].lv=t.value;save();renderPlayers()}});
+$('#plEdit').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(S.players.length<=1)return;
+  if(b.dataset.sure){S.players.splice(+b.dataset.rm,1);cur=null;stopT();save();renderPl();render()}else{b.dataset.sure='1';b.textContent='Tap to confirm'}});
+$('#plAddBtn').onclick=()=>{S.players.push({n:'Player '+(S.players.length+1),lv:'middle',s:0});save();renderPl();renderPlayers()};
+$('#plReset').onclick=e=>{const b=e.target;if(b.dataset.sure){S.players.forEach(p=>p.s=0);save();delete b.dataset.sure;b.textContent='Reset scores';renderPlayers()}else{b.dataset.sure='1';b.textContent='Tap again to reset'}};
+
+window.claude?.hot?.snapshot?.(()=>({players:S.players,fam:S.fam}));
+render();
+}
+</script>
+
+</body>
+</html>
