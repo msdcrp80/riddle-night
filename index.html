@@ -240,7 +240,7 @@ function render(){
   if(!cur.rev){
     ctr=`<div class="row">`+(it.t==='ladder'&&cur.clue<it.c.length?`<button class="main" id="next">Next clue</button>`:'')+(it.t!=='ladder'&&it.h&&!cur.hint?`<button class="alt" id="hint">Hint (worth 1 instead of 2)</button>`:'')+`<button class="${it.t==='ladder'&&cur.clue<it.c.length?'alt':'main'}" id="rev">Show answer</button></div>`;
   }else{
-    ctr=`<div class="ans">${esc(it.a)}</div><p class="small">Who got it? +${pts()} points</p><div class="row award">${S.players.map((q,i)=>`<button data-w="${i}">${esc(q.n)}</button>`).join('')}<button class="none" data-w="-1">Nobody</button></div>`;
+    ctr=`<div class="ans">${esc(it.a)}</div>`+(cur.got?`<p class="small">Who got it? +${pts()} points</p><div class="row award">${S.players.map((q,i)=>`<button data-w="${i}">${esc(q.n)}</button>`).join('')}<button class="none" id="gotN">Back</button></div>`:`<p class="small">Did anyone get it before seeing the answer?</p><div class="row award"><button id="gotY">Yes, we got it!</button><button class="none" data-w="-1">No, no points</button></div>`);
   }
   st.innerHTML=`<div class="turn"><span class="who">${esc(p.n)}'s turn</span><span class="tag">${tag}</span></div>
   ${tmr||(!cur.rev&&S.timer&&it.t!=='ladder'&&left>0)?`<div class="timer${left<=5?' low':''}"><i style="width:${left/(it.lv==='little'?45:30)*100}%"></i></div>`:''}
@@ -269,6 +269,8 @@ document.addEventListener('click',e=>{
   else if(b.id==='hint'){cur.hint=true;beep(400);render()}
   else if(b.id==='rev'){cur.rev=true;stopT();beep(740,.2,'triangle');render()}
   else if(b.id==='skip'){stopT();cur=null;render()}
+  else if(b.id==='gotY'){cur.got=true;beep(660);render()}
+  else if(b.id==='gotN'){cur.got=false;render()}
   else if(b.dataset.w!==undefined){const w=+b.dataset.w;if(w>=0&&S.players[w]){S.players[w].s+=pts();tada()}else womp();save();cur=null;render()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='tg'){S.timer=e.target.checked;save()}});
